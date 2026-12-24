@@ -1,4 +1,5 @@
 import 'package:bookstore_mobile/api.dart';
+import 'package:bookstore_mobile/countries.dart';
 import 'package:bookstore_mobile/main.dart';
 import 'package:bookstore_mobile/models.dart';
 import 'package:bookstore_mobile/session.dart';
@@ -274,5 +275,46 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byKey(const ValueKey('cancel-1')), findsNothing);
     expect(api.placed.single.cancelled, isTrue);
+  });
+
+  test('country list is American-continent only', () {
+    expect(americanCountries.length, 35);
+    expect(americanCountries, containsAll(['Brazil', 'Canada', 'Chile']));
+    expect(americanCountries, isNot(contains('Ireland')));
+    expect(americanCountries.toSet().length, americanCountries.length);
+  });
+
+  testWidgets('new address: country is a dropdown that must be chosen',
+      (t) async {
+    await _launch(t);
+    await _signIn(t);
+    await t.tap(find.byKey(const ValueKey('add-1')).first);
+    await _snackGone(t);
+    await t.tap(find.text('Basket'));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('checkout')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('add-address')));
+    await t.pumpAndSettle();
+
+    expect(
+        find.text('Only countries of the American continent'), findsOneWidget);
+    for (var i = 0; i < 4; i++) {
+      await t.enterText(find.byKey(ValueKey('addr-$i')), 'x$i');
+    }
+    await t.tap(find.byKey(const ValueKey('save-address')));
+    await t.pump();
+    expect(find.text('Select a country'), findsWidgets); // hint + error
+    expect(find.byKey(const ValueKey('addr-country')), findsOneWidget);
+
+    await t.tap(find.byKey(const ValueKey('addr-country')));
+    await t.pumpAndSettle();
+    expect(find.text('Ireland'), findsNothing);
+    await t.tap(find.text('Argentina').last);
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('save-address')));
+    await t.pumpAndSettle();
+    expect(
+        find.textContaining('Argentina'), findsOneWidget); // new address card
   });
 }

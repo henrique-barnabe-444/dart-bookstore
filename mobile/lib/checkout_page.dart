@@ -6,6 +6,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import 'app_scope.dart';
+import 'countries.dart';
 import 'models.dart';
 import 'payment_page.dart';
 import 'widgets.dart';
@@ -150,13 +151,13 @@ class _AddressDialog extends StatefulWidget {
 
 class _AddressDialogState extends State<_AddressDialog> {
   final _form = GlobalKey<FormState>();
-  final _v = List.generate(5, (_) => TextEditingController());
+  final _v = List.generate(4, (_) => TextEditingController());
+  String? _country;
   static const _labels = [
     'Label (e.g. Home)',
     'Street address',
     'City',
     'Postal code',
-    'Country'
   ];
 
   @override
@@ -174,7 +175,7 @@ class _AddressDialogState extends State<_AddressDialog> {
           key: _form,
           child: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              for (var i = 0; i < 5; i++)
+              for (var i = 0; i < 4; i++)
                 TextFormField(
                   key: ValueKey('addr-$i'),
                   controller: _v[i],
@@ -182,6 +183,23 @@ class _AddressDialogState extends State<_AddressDialog> {
                   validator: (s) =>
                       s == null || s.trim().isEmpty ? 'Required' : null,
                 ),
+              DropdownButtonFormField<String>(
+                key: const ValueKey('addr-country'),
+                value: _country,
+                isExpanded: true,
+                menuMaxHeight: 320,
+                hint: const Text('Select a country'),
+                decoration: const InputDecoration(
+                  labelText: 'Country',
+                  helperText: 'Only countries of the American continent',
+                ),
+                items: [
+                  for (final c in americanCountries)
+                    DropdownMenuItem(value: c, child: Text(c)),
+                ],
+                onChanged: (v) => setState(() => _country = v),
+                validator: (v) => v == null ? 'Select a country' : null,
+              ),
             ]),
           ),
         ),
@@ -200,7 +218,7 @@ class _AddressDialogState extends State<_AddressDialog> {
                     line1: _v[1].text.trim(),
                     city: _v[2].text.trim(),
                     postalCode: _v[3].text.trim(),
-                    country: _v[4].text.trim(),
+                    country: _country!,
                   ));
             },
             child: const Text('Save'),
