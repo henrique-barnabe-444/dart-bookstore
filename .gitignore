@@ -140,3 +140,15 @@ app.*.symbols
 .env.*
 .ruff_cache/
 .mypy_cache/
+
+# Python / uv
+.venv/
+__pycache__/
+.pytest_cache/
+
+# IDE
+.idea/
+*.iml
+
+# Local interaction summaries (never commit)
+internal_monologue/
